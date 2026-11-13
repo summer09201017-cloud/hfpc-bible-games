@@ -43,11 +43,12 @@ export const JOURNEYS = [
     route: 'verses', // → #/verses(src/verses.js);不是外部遊戲網址
   },
   {
-    // 依玩法瀏覽(route 卡):#/bytype(src/bytype.js)——全系列關卡按 32 種玩法分組的索引內頁。
+    // 依玩法瀏覽(route 卡):#/bytype(src/bytype.js)——全系列關卡按玩法分組的索引內頁。
     // 資料=各卡片/合輯 item 的 kind 欄位;新關上卡時順手標 kind 即入列。
+    // ★ 1113:副標不寫「幾種」——這裡寫死的數字(曾是 32)和內頁、實際家族表三處對不起來;種數只在 bytype.js 動態算。
     id: 'by-type',
     name: '依玩法瀏覽',
-    subtitle: '32 種玩法索引・跑酷/節奏/桌遊/解謎/課堂,想玩哪種挑哪種',
+    subtitle: '玩法索引・跑酷/節奏/桌遊/解謎/課堂,想玩哪種挑哪種',
     category: 'review',
     color: '#4a6ab0',
     emoji: '🎮',
@@ -123,7 +124,7 @@ export const JOURNEYS = [
     id: 'ruth',
     kind: 'rollmove', // 玩法類型(#/bytype 依此分組)
     name: '路得記·從空到滿',
-    subtitle: '得 1–4・大富翁桌遊:救贖與恩慈(hesed)',
+    subtitle: '得 1–4・大富翁桌遊:救贖與恩慈',
     category: 'bible',
     color: '#caa54a',
     emoji: '🌾',
@@ -439,7 +440,7 @@ export const JOURNEYS = [
     id: 'tabernacle-bubble',
     kind: 'match', // 玩法類型:彈珠配對(同 arkmatch)
     name: '會幕・甘心奉獻',
-    subtitle: '出 35・同類聚一起歸庫房——夠用而且有餘',
+    subtitle: '出 36:7・同類聚一起歸庫房——夠用而且有餘',
     category: 'bible',
     color: '#9a7444',
     emoji: '⛺',
@@ -459,7 +460,7 @@ export const JOURNEYS = [
     id: 'tabernacle-screw',
     kind: 'puzzle', // 玩法類型:純邏輯解謎(本系列第一款,#/bytype 依此分組)
     name: '會幕拆卸',
-    subtitle: '民 4・帳幕往前行的時候,利未人要拆卸——橛子按名分進三族的擔子',
+    subtitle: '民 1:51・帳幕往前行的時候,利未人要拆卸——橛子按名分進三族的擔子',
     category: 'bible',
     color: '#8d6e42',
     emoji: '🪛',
@@ -671,7 +672,7 @@ export const EGG = {
   id: 'daddy-portfolio',
   name: '爸爸作品集',
   emoji: '🎁',
-  subtitle: '爸爸做的 51 個網站・聖經遊戲只是其中一部分',
+  subtitle: '爸爸做的上百個網站・聖經遊戲只是其中一部分',
   credit: '被你發現了!🎉',
   url: 'https://hfpc-portfolio.summer09201017.workers.dev',
   color: '#b8860b',
@@ -782,7 +783,7 @@ export const COLLECTIONS = {
         id: 'saul-spear',
         kind: 'dodge', // 玩法類型(#/bytype 依此分組)
         name: '掃羅擲槍·大衛閃避',
-        subtitle: '撒上 18-19・大衛不伸手害受膏者,只躲、只信靠神',
+        subtitle: '撒上 18-19・掃羅擲槍,大衛只躲不還手,信靠神',
         color: '#6b3fa0',
         emoji: '🗡️',
         url: 'https://hfpc-paul-game.pages.dev/?demo=saul-spear',

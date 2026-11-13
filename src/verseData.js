@@ -50,13 +50,13 @@ export const VERSES = [
   {
     id: 'gen-6-22', book: '創世記', ref: '創世記 6:22', status: 'live',
     theme: '挪亞的功課不是力氣,是「凡神所吩咐的都照樣去行」的順服。',
-    text: '挪亞就這樣行。凡神所吩咐的，他都照樣行了。', cuv: 'verified',
-    game: '挪亞蓋方舟', enter: 'https://hfpc-paul-game.pages.dev/?demo=ark-build',
+    text: '挪亞就這樣行。凡　神所吩咐的，他都照樣行了。', cuv: 'verified',
+    game: '挪亞蓋方舟', enter: 'https://hfpc-paul-game.pages.dev/?demo=arkbuild', // 1113:原本 ark-build,保羅站只認 arkbuild(線上 bundle 查過)
   },
   {
     id: 'chr2-20-15', book: '歷代志下', ref: '歷代志下 20:15', status: 'live',
     theme: '不要因這大軍恐懼驚惶,因為勝敗不在乎你們,乃在乎神。',
-    text: '不要因這大軍恐懼驚惶；因為勝敗不在乎你們，乃在乎神。', cuv: 'verified',
+    text: '不要因這大軍恐懼驚惶；因為勝敗不在乎你們，乃在乎　神。', cuv: 'verified',
     game: '約沙法唱詩得勝', enter: 'https://hfpc-paul-game.pages.dev/?demo=jehoshaphat',
   },
   {
@@ -74,7 +74,7 @@ export const VERSES = [
   {
     id: 'acts-10-cornelius', book: '使徒行傳', ref: '使徒行傳 10:34-35', status: 'live',
     theme: '神不偏待人;敬畏祂、行義的,都蒙悅納。',
-    text: '我真看出神是不偏待人。原來，各國中那敬畏主、行義的人都為主所悅納。', cuv: 'verified',
+    text: '我真看出　神是不偏待人。原來，各國中那敬畏主、行義的人都為主所悅納。', cuv: 'verified',
     game: '哥尼流', enter: 'https://hfpc-paul-game.pages.dev/?demo=cornelius',
   },
   {
@@ -86,8 +86,8 @@ export const VERSES = [
   {
     id: 'dan-2-44', book: '但以理書', ref: '但以理書 2:44', status: 'live',
     theme: '天上的神必另立一國,永不敗壞;祂掌管萬國。',
-    text: '天上的神必另立一國，永不敗壞，也不歸別國的人，卻要打碎滅絕那一切國，這國必存到永遠。', cuv: 'verified',
-    game: '但以理(金像/牆上字/神掌權)', enter: 'https://hfpc-paul-game.pages.dev/',
+    text: '天上的　神必另立一國，永不敗壞，也不歸別國的人，卻要打碎滅絕那一切國，這國必存到永遠。', cuv: 'verified',
+    game: '但以理(金像/牆上字/神掌權)', enter: 'https://hfpc-paul-game.pages.dev/?journey=daniel', // 1113:原本只連保羅站首頁
   },
   {
     id: 'mat-14-31', book: '馬太福音', ref: '馬太福音 14:31', status: 'live',
@@ -110,7 +110,7 @@ export const VERSES = [
   {
     id: 'judg-samson', book: '士師記', ref: '士師記 16:28', status: 'live',
     theme: '力量的源頭是神;人的剛強若離了神就歸於無有。',
-    text: '主耶和華啊，求你眷念我。神啊，求你賜我這一次的力量', cuv: 'verified',
+    text: '主耶和華啊，求你眷念我。　神啊，求你賜我這一次的力量', cuv: 'verified',
     game: '參孫打獅子', enter: 'https://hfpc-samson-game.pages.dev/',
   },
 
@@ -135,7 +135,7 @@ export const VERSES = [
   {
     id: 'ruth-1-16', book: '路得記', ref: '路得記 1:16', status: 'live',
     theme: '你的國就是我的國,你的神就是我的神——忠誠與歸屬。',
-    text: '你往哪裡去，我也往那裡去；你在哪裡住宿，我也在那裡住宿；你的國就是我的國，你的神就是我的神。', cuv: 'verified',
+    text: '你往哪裡去，我也往那裡去；你在哪裡住宿，我也在那裡住宿；你的國就是我的國，你的　神就是我的　神。', cuv: 'verified',
     game: '路得記·從空到滿', enter: 'https://hfpc-ruth-game.pages.dev/',
   },
 
@@ -181,3 +181,37 @@ export const verseStats = (list = VERSES) => ({
   verified: list.filter((v) => v.cuv === 'verified').length,
   live: list.filter((v) => v.status === 'live').length,
 })
+
+// —— 朗讀(1113 起):一律播預先烤好的人聲 mp3(曉臻),經文後面接著唸出處 ——
+//   ★ 使用者 07-30 鐵則:朗讀經文不用瀏覽器機器聲;出處也要唸,而且要寫成唸得出來的中文數字
+//     (「10:34-35」直接丟給語音會被唸成「十比三十四減三十五」)。
+//   烤製(scripts/gen-verse-tts.mjs)與測試(tests/verses.test.mjs)都用下面這支 spokenText 組字串,
+//   public/tts/manifest.json 記著「這支 mp3 當初唸的是哪一串」⇒ 經文或出處改了、mp3 沒重烤,測試會紅。
+const ZH = '〇一二三四五六七八九'
+export function zhNum(n) {
+  n = Number(n)
+  if (!Number.isInteger(n) || n < 0 || n > 199) return String(n)
+  if (n < 10) return ZH[n]
+  if (n < 20) return '十' + (n % 10 ? ZH[n % 10] : '')
+  if (n < 100) return ZH[Math.floor(n / 10)] + '十' + (n % 10 ? ZH[n % 10] : '')
+  const r = n % 100
+  if (r === 0) return '一百'
+  if (r < 10) return '一百零' + ZH[r]
+  if (r < 20) return '一百一十' + (r % 10 ? ZH[r % 10] : '')
+  return '一百' + zhNum(r)
+}
+// 「創世記 6:22」→「創世記六章二十二節」;「使徒行傳 10:34-35」→「使徒行傳十章三十四到三十五節」;詩篇用「篇」。
+export function spokenRef(ref) {
+  const m = String(ref).match(/^(.+?)\s*(\d+):(\d+)(?:\s*[-–]\s*(\d+))?$/)
+  if (!m) return String(ref)
+  const [, book, ch, v1, v2] = m
+  const unit = book === '詩篇' ? '篇' : '章'
+  return `${book}${zhNum(ch)}${unit}${zhNum(v1)}${v2 ? '到' + zhNum(v2) : ''}節`
+}
+// 最終唸出的整串:經文(拿掉「　神」前的全形空格,只影響唸,不影響畫面)+ 出處。
+export function spokenText(v) {
+  const t = String(v.text || '').replace(/　/g, '')
+  return t + (/[。！？]$/.test(t) ? '' : '。') + spokenRef(v.ref)
+}
+// mp3 位置(相對網站根目錄;sw.js 的離線清單也要有它)。
+export const ttsUrl = (v) => `/tts/${v.id}.mp3`

@@ -146,6 +146,47 @@ for (const [key, c] of Object.entries(collections))
 const deadKinds = [...validKinds].filter((k) => !usedKinds.has(k) && !['versepuzzle', 'versequiz'].includes(k)) // 這兩個是 #/verses 內頁固定收錄
 if (deadKinds.length) console.log(`  (提醒:家族表有 ${deadKinds.length} 個沒卡片使用的 kind:${deadKinds.join('、')}——死分類或關卡還沒上)`)
 
+// —— 🏷 版號一致(1113):畫面版號唯一來源 = index.html 的 APP_VERSIONS[0];它必須等於 public/sw.js 的快取名 ——
+//    不一致的後果:頁尾說 v134、手機實際跑的是 v133 的快取(或反過來),而且沒有任何紅燈。
+//    改版 SOP:APP_VERSIONS 最前面插一筆(今天日期)+ sw.js 的 CACHE 一起 +1。
+const swVer = (/['"]hfpc-hub-(v\d+)['"]/.exec(sw) || [])[1]
+if (!swVer) fail('public/sw.js 找不到 hfpc-hub-vN 形式的 CACHE 名(巡檢工具在讀這個格式,不要改)')
+let appVersions = null
+{
+  const m = /var\s+APP_VERSIONS\s*=\s*(\[[\s\S]*?\n\s*\]);/.exec(html)
+  if (!m) fail('index.html 找不到 var APP_VERSIONS = [ … ];(更新紀錄陣列)')
+  else {
+    try { appVersions = JSON.parse(m[1]) } catch (e) { fail('index.html 的 APP_VERSIONS 不是合法 JSON(要雙引號、最後一筆後面不加逗號):' + e.message) }
+  }
+}
+if (appVersions) {
+  const top = appVersions[0] || {}
+  if (swVer && top.v !== swVer)
+    fail(`版號不一致:更新紀錄第一筆是 ${top.v},public/sw.js 是 hfpc-hub-${swVer}(改版要兩處一起改)`)
+  const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(top.d || '')
+  const real = dm && (() => {
+    const dt = new Date(Date.UTC(+dm[1], +dm[2] - 1, +dm[3]))
+    return dt.getUTCFullYear() === +dm[1] && dt.getUTCMonth() === +dm[2] - 1 && dt.getUTCDate() === +dm[3]
+  })()
+  if (!real) fail(`更新紀錄第一筆的日期「${top.d}」不是真的日期(格式 YYYY-MM-DD)`)
+  else {
+    const now = new Date()
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    if (top.d > today) fail(`更新紀錄第一筆的日期 ${top.d} 晚於今天 ${today}(寫成未來日期了)`)
+  }
+  if (!top.t || !String(top.t).trim()) fail('更新紀錄第一筆沒有白話說明 t')
+  for (const [i, r] of appVersions.entries())
+    if (!r || !r.v || !r.d || !r.t) fail(`更新紀錄第 ${i + 1} 筆缺 v / d / t`)
+}
+// 頁尾常駐列要在,而且畫面上不准手寫第二份版號(字樣一律由 APP_VERSIONS[0] 產生)
+if (!/id="appVerFoot"/.test(html)) fail('index.html 頁尾缺常駐的「版本 vN(日期)· 更新紀錄」那一列(#appVerFoot)')
+const handWritten = html.match(/版本\s*v\d+/g)
+if (handWritten) fail(`index.html 有手寫的版號字樣 ${handWritten.join('、')}——版號只能從 APP_VERSIONS[0] 產生`)
+for (const id of ['appVerOpen', 'appVerTitle']) {
+  const label = (new RegExp(`id="${id}"[^>]*>([^<]*)<`).exec(html) || [])[1] || ''
+  if (!/更新紀錄/.test(label)) fail(`index.html #${id} 的字是「${label.trim()}」——1113 起統一叫「更新紀錄」(不叫改版簡歷)`)
+}
+
 // —— 結果 ——
 if (errors.length) {
   console.error(`✗ 煙霧測試失敗(${errors.length}):`)

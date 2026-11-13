@@ -4,7 +4,8 @@
 // 大廳鐵則不變:只帶路、不放遊戲——每一條都是深連結。新關上卡時在 data.js 順手標 kind 即可入列。
 import { JOURNEYS, COLLECTIONS } from './data.js'
 
-// —— 42 種玩法:依家族分組(順序=展示順序)。export 給 smoke-test 驗「kind 值必在此表」。 ——
+// —— 玩法家族表:依家族分組(順序=展示順序)。export 給 smoke-test 驗「kind 值必在此表」。 ——
+//    ★ 種數不要寫死在任何文案裡(1113 查到三處三個數字:32/41/實際 50);要顯示就用下面的 KIND_COUNT。
 export const GROUPS = [
   {
     name: '🏃 動作與冒險',
@@ -78,6 +79,9 @@ export const GROUPS = [
   },
 ]
 
+// 家族表裡一共幾種玩法(內頁說明文字用;和 motion.js 輪播那句同一個算法)。
+export const KIND_COUNT = GROUPS.reduce((n, g) => n + g.kinds.length, 0)
+
 // #/verses 內頁自帶的兩個玩法(拼金句/金句小測分頁)——沒有獨立卡片,固定收錄。
 const VERSE_TOOLS = {
   versepuzzle: [{ name: '🧩 拼金句(金句複習頁)', subtitle: '大廳內頁・全系列金句拼句', href: '#/verses', emoji: '🧩', color: '#7a5cc4' }],
@@ -108,7 +112,7 @@ export function renderByType(app) {
     <a class="backlink" href="#/" aria-label="返回大廳">← 返回大廳</a>
     <div class="cat__head subhub__head">
       <h2 class="cat__name">🎮 依玩法瀏覽</h2>
-      <p class="cat__desc">全系列關卡按 41 種玩法分組——想玩哪一種,從這裡挑。(同一關若在多個合輯,只列一次)</p>
+      <p class="cat__desc">全系列關卡按 ${KIND_COUNT} 種玩法分組——想玩哪一種,從這裡挑。(同一關若在多個合輯,只列一次)</p>
     </div>`
   app.appendChild(section)
 

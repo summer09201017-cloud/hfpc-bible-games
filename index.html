@@ -61,14 +61,20 @@
 </svg></div>
       <h1 class="hero__title">聖經闖關大富翁遊戲</h1>
       <p class="hero__subtitle">選一段旅程開始 ✦ 主日學・全家適用</p>
+      <!-- 1113:三行固定說明(副標那一行會輪播換句,這三行不會被換掉) -->
+      <ul class="hero__intro">
+        <li><span aria-hidden="true">📖</span><span>這是 HFPC 聖經遊戲的大廳:把聖經故事做成闖關、桌遊和小遊戲,孩子、家長、長輩都能玩。</span></li>
+        <li><span aria-hidden="true">👆</span><span>往下捲,點任一張卡片就進遊戲;寫著「闖關合輯」的卡片會先展開一整組關卡,再挑一關玩。</span></li>
+        <li><span aria-hidden="true">📲</span><span>可以裝到手機主畫面:用手機瀏覽器(Chrome 或 Safari)打開這裡,按「安裝到手機」鈕或選單裡的「加到主畫面」。</span></li>
+      </ul>
       <nav class="hero__nav">
         <a class="topbtn" href="#/verses">📖 金句複習・朗讀</a>
         <a class="topbtn" href="#/scoreboard">🏆 分組計分板</a>
       </nav>
-      <!-- 🏷 改版簡歷入口(0916 二修):原本放在卡片牆最底下,實測手機要往下捲一萬多像素才看得到
-           ⇒ 等於沒有。搬進 header,一進站就在。徽章仍維持 pointer-events:none,不拿它當按鈕。 -->
+      <!-- 🏷 更新紀錄入口(0916 二修;1113 由「改版簡歷」改名):原本放在卡片牆最底下,實測手機要往下捲一萬多像素才看得到
+           ⇒ 等於沒有。搬進 header,一進站就在。頁尾另有一列常駐「版本 vN(日期)· 更新紀錄」。 -->
       <p class="ver-note-row" style="margin:.5rem 0 0;text-align:center">
-        <button type="button" id="appVerOpen" class="vernote-btn">🏷️ 改版簡歷</button>
+        <button type="button" id="appVerOpen" class="vernote-btn">🏷️ 更新紀錄</button>
       </p>
       <!-- 安裝按鈕由 src/main.js 視平台動態塞入(不能裝就不顯示) -->
       <div id="install-slot" class="install-slot"></div>
@@ -81,6 +87,9 @@
     
           <footer class="foot">
       <p id="footCount">HFPC 聖經遊戲 ・ 點任一張卡片進入該旅程</p>
+      <!-- 🏷 頁尾常駐版本列(1113):字樣「版本 v{N}(日期)· 更新紀錄」由下方 APP_VERSIONS[0] 產生,
+           這裡只放沒有版號的退路字,不手寫第二份版號(tests 會擋)。點了打開更新紀錄。 -->
+      <p class="foot__ver"><button type="button" id="appVerFoot" class="foot__verbtn">🏷️ 更新紀錄</button></p>
       <p><a href="https://hfpc-play-stats.summer09201017.workers.dev/stats" target="_blank" style="color:inherit;text-decoration:underline">📊 使用統計(同工用)</a></p>
     </footer>
 
@@ -141,38 +150,50 @@
     </div>
   </div>
 </section>
-<div id="appVerBadge" style="position:fixed;right:6px;bottom:4px;font-size:11px;line-height:1;opacity:.55;z-index:2147483000;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);font-family:system-ui,sans-serif"></div>
-<!-- 🏷 改版簡歷(VT2 2026-09-16 補齊 game-must-haves ⑦ 的下半件)。
-     徽章只回答「我開到哪一版」,這一份回答「每一版做了什麼」——寫給家長與老師看。
-     ★ 徽章維持 pointer-events:none(標籤不是按鈕);簡歷從選單那顆鈕開。
-     ★ 改版時在 APP_VERSIONS 最前面插一筆就好。 -->
+<!-- 🏷 更新紀錄(VT2 2026-09-16 補齊 game-must-haves ⑦ 的下半件;1113 由「改版簡歷」改名)。
+     回答「每一版做了什麼」——寫給家長與老師看。
+     ★ 1113:右下角那顆 11px、十秒就淡掉的版號徽章拿掉了;版號只出現在頁尾那一列,
+       而且只有一個來源 = 下面 APP_VERSIONS 的第一筆(npm test 會比對它與 public/sw.js 的快取名)。
+     ★ 改版時:在 APP_VERSIONS 最前面插一筆 + public/sw.js 的 CACHE 一起 +1。 -->
 <style>#appVerSheet[hidden]{display:none!important}</style>
-<div id="appVerSheet" hidden style="position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,'Noto Sans TC',sans-serif">
-  <div style="max-width:460px;width:100%;max-height:72vh;overflow-y:auto;background:#fffcf5;border:2px solid #d4af37;border-radius:12px;padding:16px 18px;color:#332818;box-shadow:0 18px 50px rgba(0,0,0,.45)">
-    <h3 style="margin:0 0 4px;font-size:17px;font-family:'Noto Serif TC','PMingLiU',serif;color:#332818">🏷️ 改版簡歷</h3>
-    <p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:#6b5a3f">每一版新增了什麼,白話寫給家長與老師看。前幾版都列在下面,最新的在最上面。</p>
-    <ol id="appVerList" style="margin:0;padding-left:18px;font-size:13px;line-height:1.85"></ol>
-    <button type="button" id="appVerClose" style="margin-top:14px;width:100%;min-height:44px;font:inherit;color:#fdf3df;background:#5c4416;border:1px solid #5c4416;border-radius:8px;cursor:pointer">關閉</button>
+<div id="appVerSheet" hidden role="dialog" aria-modal="true" aria-labelledby="appVerTitle" style="position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,'Noto Sans TC',sans-serif">
+  <div style="max-width:560px;width:100%;max-height:80vh;overflow-y:auto;background:#fffcf5;border:2px solid #d4af37;border-radius:12px;padding:16px 18px;color:#332818;box-shadow:0 18px 50px rgba(0,0,0,.45)">
+    <h3 id="appVerTitle" style="margin:0 0 4px;font-size:20px;font-family:'Noto Serif TC','PMingLiU',serif;color:#332818">🏷️ 更新紀錄</h3>
+    <p style="margin:0 0 10px;font-size:16px;line-height:1.6;color:#5c4a30">每一版新增了什麼,白話寫給家長與老師看。最新的在最上面。</p>
+    <ol id="appVerList" style="margin:0;padding-left:20px;font-size:18px;line-height:1.7"></ol>
+    <button type="button" id="appVerClose" style="margin-top:14px;width:100%;min-height:48px;font:inherit;font-size:18px;color:#fdf3df;background:#5c4416;border:1px solid #5c4416;border-radius:8px;cursor:pointer">關閉</button>
   </div>
 </div>
 <script>
 (function () {
-  // 最新的放最前面。改版只要在這裡插一筆。
+  // 最新的放最前面。改版只要在這裡插一筆(★ 這段要維持 JSON 格式:雙引號、最後一筆後面不加逗號——
+  //   npm test 會把這個陣列讀出來,比對第一筆的 v 與 public/sw.js 的 hfpc-hub-vN、檢查日期)。
+  // 頁尾那一列的字樣 = 「版本 v{N}(日期)· 更新紀錄」,一律從第一筆產生,畫面上不手寫版號。
   var APP_VERSIONS = [
+    {
+      "v": "v134",
+      "d": "2026-11-13",
+      "t": "頁尾多一列常駐的「版本與更新紀錄」,點了就看得到每一版做了什麼(原本右下角那個會自己淡掉的小版本號,改成這一列;「改版簡歷」也改名「更新紀錄」);最上面多三行說明:這裡是什麼、怎麼玩、怎麼裝到手機。卡片、金句複習頁的字和按鈕都放大了,長輩也看得清楚、好按。金句複習在深色背景下看不清楚的字(出處、拼好的金句、答對的回饋)都修好了。金句朗讀改成真人錄好的聲音,經文唸完會接著唸出處。「挪亞蓋方舟」那句的「去玩這關」原本會連錯,已修好;但以理那句改連到但以理旅程。六句金句照和合本補上「神」字前面的空格;幾張卡片的經文出處寫法也更正了。"
+    },
     {
       "v": "v133",
       "d": "2026-10-07",
       "t": "大廳換上「羊皮紙精緻版」新樣貌(和德義作品集同一套):最上面多了金色標籤與教會徽章,標題改成明體;卡片一律米色卡面、上面多一行小字說明是哪一種玩法。八種背景顏色都還在,深色背景時卡片仍是米色、字看得清楚。"
     },
     {
+      "v": "v132",
+      "d": "2026-09-17",
+      "t": "新增「約書亞・得地為業 3D」直達卡:立體棋盤的圍棋入門,圍住對方、得地為業,可以對電腦,也可以親子對弈。"
+    },
+    {
       "v": "v131",
       "d": "2026-09-16",
-      "t": "「🏷️ 改版簡歷」鈕從頁尾搬到最上面的標題區。原本它排在所有卡片的後面,手機上要往下捲約 5,800 像素才看得到——等於沒有。"
+      "t": "「🏷️ 更新紀錄」鈕(當時叫「改版簡歷」)從頁尾搬到最上面的標題區。原本它排在所有卡片的後面,手機上要往下捲很久才看得到——等於沒有。"
     },
     {
       "v": "v130",
       "d": "2026-09-16",
-      "t": "頁尾多一顆「🏷️ 改版簡歷」鈕,點開就看得到大廳每一版做了什麼。以前右下角只看得到版本號,卻看不到那一版新增了哪些關。"
+      "t": "頁尾多一顆「🏷️ 更新紀錄」鈕(當時叫「改版簡歷」),點開就看得到大廳每一版做了什麼。以前只看得到版本號,卻看不到那一版新增了哪些關。"
     },
     {
       "v": "v126 到 v129",
@@ -182,7 +203,7 @@
     {
       "v": "v125",
       "d": "2026-09-14",
-      "t": "修好一個「把大廳裝成 App 之後打開是錯誤畫面」的毛病(離線快取名單裡不該放首頁檔名)。"
+      "t": "修好一個「把大廳裝成 App 之後打開是錯誤畫面」的毛病(是離線存檔的設定寫錯了)。"
     },
     {
       "v": "v120 到 v124",
@@ -212,7 +233,7 @@
     {
       "v": "v107 到 v112",
       "d": "2026-08-17",
-      "t": "新增「好牧人・尋羊」合輯(收五款,點過去不複製關卡)與「牧羊人與羊群(3D 尋羊)」;九個遊戲站搬新家,大廳的卡片網址一起更新。另外修好統計打點從 7 月 22 日搬家起就悄悄斷流的問題——看起來正常,數字卻永遠是零。"
+      "t": "新增「好牧人・尋羊」合輯(收五款,點過去不複製關卡)與「牧羊人與羊群(3D 尋羊)」;九個遊戲站搬新家,大廳的卡片網址一起更新。另外修好使用次數統計從 7 月 22 日搬家起就悄悄停擺的問題——看起來正常,數字卻一直沒有增加。"
     },
     {
       "v": "v101 到 v106",
@@ -230,16 +251,23 @@
   list.innerHTML = APP_VERSIONS.map(function (r) {
     return '<li style="margin-bottom:.5em"><b>' + esc(r.v) + '</b>(' + esc(r.d) + '):' + esc(r.t) + '</li>';
   }).join('');
-  function openSheet() { sheet.hidden = false; }
-  function shutSheet() { sheet.hidden = true; }
+  var lastFocus = null;
+  function openSheet() { lastFocus = document.activeElement; sheet.hidden = false; try { closeBtn.focus(); } catch (_) {} }
+  function shutSheet() { sheet.hidden = true; try { if (lastFocus && lastFocus.focus) lastFocus.focus(); } catch (_) {} }
   window.__openVersionSheet = openSheet;
   window.__appVersion = APP_VERSIONS[0].v + '(' + APP_VERSIONS[0].d + ')';
-  // ★ 開簡歷那顆鈕**不一定在本段程式之前**就被解析完(--trigger=fixed 的 anchor 常在徽章後面)。
+  // ★ 開更新紀錄的鈕**不一定在本段程式之前**就被解析完(--trigger=fixed 的 anchor 常在徽章後面)。
   //   直接 getElementById 會拿到 null,鈕就變成按了沒反應——而且靜態檢查全綠、截圖也看不出來。
   //   ⇒ 還在解析中就等 DOMContentLoaded 再綁。
   function bindOpener() {
     var b = document.getElementById('appVerOpen');
     if (b) b.addEventListener('click', openSheet);
+    // 頁尾常駐列:字樣只從 APP_VERSIONS[0] 來(版本 vN(日期)· 更新紀錄),畫面上唯一的版號
+    var f = document.getElementById('appVerFoot');
+    if (f) {
+      f.textContent = '版本 ' + APP_VERSIONS[0].v + '(' + APP_VERSIONS[0].d + ')· 更新紀錄';
+      f.addEventListener('click', function () { window.__openVersionSheet(); });
+    }
   }
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', bindOpener);
   else bindOpener();
@@ -248,44 +276,8 @@
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) shutSheet(); });
 })();
 </script>
-    <script>
-      /* 🏷️ appVerBadgeFade（0828）：版號徽章是 position:fixed 在右下角，實測會蓋住大廳卡片、
-         遊戲的「難度 / 開始比賽」按鈕——pointer-events:none 只讓「點擊」穿過去，字還是被蓋著。
-         做法：10 秒後淡出。要看版本就重新整理，平常不擋畫面。 */
-      ;(function () {
-        var b = document.getElementById('appVerBadge')
-        if (!b) return
-        b.style.transition = 'opacity .8s'
-        setTimeout(function () {
-          b.style.opacity = '0'
-          setTimeout(function () { b.style.display = 'none' }, 900)
-        }, 10000)
-      })()
-    </script>
-<script>
-/* 🏷️ 版號徽章(0820 全艦隊批次):問「正在控制本頁的 SW」拿版本=你手上真的在跑的那一版,
-   頁面不寫死任何版號(不會漂)。硬重整(Ctrl+F5)的分頁不受 SW 管、問不到 → 誠實顯示退路
-   (股票管家 v134 同款);SW 換版接管時會再問,自動換新。 */
-(function () {
-  var el = document.getElementById('appVerBadge');
-  if (!el || !('serviceWorker' in navigator) || location.protocol !== 'https:') return;
-  var got = false;
-  navigator.serviceWorker.addEventListener('message', function (e) {
-    if (e.data && e.data.type === 'SW_VERSION') {
-      got = true;
-      var s = String(e.data.v), m = /-((?:v|nf)?\d+)$/.exec(s);
-      el.textContent = '🏷️ 版本 ' + (m ? m[1] : s) + '(這台裝置實際執行中的版本)';
-    }
-  });
-  function ask() { var c = navigator.serviceWorker.controller; if (c) c.postMessage('GET_VERSION'); }
-  navigator.serviceWorker.ready.then(ask).catch(function () {});
-  navigator.serviceWorker.addEventListener('controllerchange', ask);
-  setTimeout(function () {
-    if (got) return;
-    if (!navigator.serviceWorker.controller) el.textContent = '🏷️ 版本 —(強制重新整理的分頁問不到;普通重整一次即顯示)';
-    else { ask(); setTimeout(function () { if (!got) el.textContent = '🏷️ 版本 —(讀不到,重整一次即顯示)'; }, 1500); }
-  }, 1600);
-})();
-</script>
+<!-- 1113:右下角版號徽章(appVerBadge,0820 全艦隊批次)與它的「十秒淡出」拿掉——
+     11px、半透明、十秒就消失,長輩看不到;而且畫面上同時有兩個版號會打架。
+     版號改由頁尾常駐列顯示(來源 = APP_VERSIONS[0]);public/sw.js 的 GET_VERSION 回報保留給巡檢工具用。 -->
 </body>
 </html>

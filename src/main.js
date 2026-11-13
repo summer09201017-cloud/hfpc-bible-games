@@ -10,7 +10,8 @@ const KIND_NAME = Object.fromEntries(GROUPS.flatMap((g) => g.kinds.map(([id, nam
 
 const app = document.getElementById('app')
 
-// —— 換色外皮:5 種背景皮,localStorage 記住;預設淺天藍(sky)。cream 暖米白 = :root(不設 data-theme) ——
+// —— 換色外皮:8 種背景皮,localStorage 記住;沒選過的新訪客預設「墨綠夜」(deepgreen,見下面 savedTheme)。
+//    cream 暖米白 = :root(不設 data-theme)。(1113 更正:這行舊註解寫「預設淺天藍」,與程式不符) ——
 const THEMES = [
   { id: 'cream', name: '暖米白', sw: 'linear-gradient(135deg,#fdfaf3,#f4ead6)' },
   { id: 'sky', name: '淺天藍', sw: 'linear-gradient(135deg,#f0f7fd,#dbeafe)' },

@@ -61,7 +61,11 @@
 //   改:CORE 拔 /index.html、/bingo.html→/bingo;導覽回應只在 ok 且 !redirected 時以 '/' 為鍵存;退路 caches.match('/');
 //   addAll 全有全無 → 逐一 add+catch(一個抖掉不整批沒快取)。補丁:skills repo static-pwa-ship/patches/patch-sw-index.mjs --cf。
 // v133(2026-10-07):視覺語言 A(羊皮紙精緻版,同德義作品集 v8):金帶+徽章+明體標題、米色卡面+角標、八皮對應。
-const CACHE = 'hfpc-hub-v133'
+// v134(2026-11-13):頁尾常駐「版本 vN(日期)· 更新紀錄」(右下角徽章拿掉)+ hero 三行說明 + 卡片/金句頁字級與按鈕放大
+//   + 金句頁深色皮對比 + 金句朗讀改播預烤人聲 mp3(public/tts/,下面 CORE 全收,離線也唸得出來)
+//   + 創 6:22 去玩這關連結修正 + 六句「　神」補全形空格。
+//   ★ 版號要和 index.html 的 APP_VERSIONS 第一筆一致(npm test 會擋)。
+const CACHE = 'hfpc-hub-v134'
 const CORE = [
   '/',
   '/bingo',
@@ -79,6 +83,28 @@ const CORE = [
   '/icons/pwa-192x192.png',
   '/icons/pwa-512x512.png',
   '/icons/maskable-512x512.png',
+  // 金句朗讀人聲(scripts/gen-verse-tts.mjs 烤的;tests/verses.test.mjs 對賬:public/tts 每一支 mp3 都要在這裡)
+  '/tts/jonah-2-9.mp3',
+  '/tts/acts-16-26.mp3',
+  '/tts/sam1-17-47.mp3',
+  '/tts/kings2-13-17.mp3',
+  '/tts/isa-40-31.mp3',
+  '/tts/gen-6-22.mp3',
+  '/tts/chr2-20-15.mp3',
+  '/tts/exo-14-redsea.mp3',
+  '/tts/num-22-balaam.mp3',
+  '/tts/acts-10-cornelius.mp3',
+  '/tts/acts-9-saul.mp3',
+  '/tts/dan-2-44.mp3',
+  '/tts/mat-14-31.mp3',
+  '/tts/acts-12-peter.mp3',
+  '/tts/psa-150-6.mp3',
+  '/tts/judg-samson.mp3',
+  '/tts/gen-50-20.mp3',
+  '/tts/1sam-3-10.mp3',
+  '/tts/luke-15-4.mp3',
+  '/tts/ruth-1-16.mp3',
+  '/tts/est-4-14.mp3',
 ]
 
 self.addEventListener('install', (event) => {

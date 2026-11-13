@@ -6,7 +6,7 @@
 //   ③ 金句小測:看「教導重點」猜「出自哪處經文」,答對就收進金句冊(verse-collection)。
 //
 // 零相依、可離線、投影可讀。經文文字一律只用 verseData.js 裡標 verified 的(不憑記憶唸)。
-import { VERSES, versesByBook, verseOfDay, verseStats } from './verseData.js'
+import { VERSES, versesByBook, verseOfDay, verseStats, ttsUrl } from './verseData.js'
 
 // —— 金句收集冊(verse-collection skill 的 VerseDex,跨「本站」遊戲共用同一本) ——
 //    ⚠ localStorage 是各網域各一本:此處只記在大廳這個網域,是「複習鼓勵」不是「成績」。
@@ -25,23 +25,24 @@ const VerseDex = {
   count() { return Object.keys(this.load()).length },
 }
 
-// —— 朗讀(web-speech-scripture 的精神:過關/複習都念,附經文出處) ——
-function spokenRef(ref) {
-  // 「約拿書 2:9」→「經文出自 約拿書 第 2 章 第 9 節」(粗略;唸得出來即可)
-  const m = String(ref).match(/^(.+?)\s*(\d+):([\d–\-, ]+)/)
-  if (!m) return `經文出自 ${ref}`
-  return `經文出自 ${m[1]} 第 ${m[2]} 章 第 ${m[3].replace(/[–\-]/g, '到')} 節`
-}
-function speak(text, ref) {
+// —— 朗讀(1113 起):播預先烤好的人聲 mp3(曉臻;經文 + 出處烤在同一支,見 verseData.js spokenText) ——
+//   ★ 使用者 07-30 鐵則:經文朗讀不用瀏覽器機器聲。mp3 載不到(離線又沒快取到、檔案缺)就安靜不出聲,
+//     **絕不退回機器聲**。mp3 由 scripts/gen-verse-tts.mjs 烤進 public/tts/,sw.js 離線清單有收。
+let nowPlaying = null
+function speak(v) {
+  stopSpeak()
+  if (!v || !v.id || !v.text) return
   try {
-    if (!('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(ref ? `${text}。${spokenRef(ref)}` : text)
-    u.lang = 'zh-TW'; u.rate = 0.95; u.pitch = 1
-    window.speechSynthesis.speak(u)
+    const a = new Audio(ttsUrl(v))
+    nowPlaying = a
+    const p = a.play()
+    if (p && p.catch) p.catch(() => {})
   } catch {}
 }
-function stopSpeak() { try { window.speechSynthesis?.cancel() } catch {} }
+function stopSpeak() {
+  try { if (nowPlaying) nowPlaying.pause() } catch {}
+  nowPlaying = null
+}
 
 function el(tag, cls, text) {
   const n = document.createElement(tag)
@@ -54,7 +55,7 @@ function speakBtn(v) {
   const b = el('button', 'vd__speak', v.text ? '🔊 朗讀' : '🔒 待核對')
   b.type = 'button'
   if (!v.text) { b.disabled = true; b.title = '經文待 /cuv-check 補上後才能朗讀' }
-  else b.addEventListener('click', () => speak(v.text, v.ref))
+  else b.addEventListener('click', () => speak(v))
   return b
 }
 
@@ -75,7 +76,7 @@ export function dailyStrip() {
     <div class="daily__ref">${v.ref}</div>
     <div class="daily__text">${v.text ? `「${v.text}」` : v.theme}</div>`
   const row = el('div', 'daily__row')
-  if (v.text) row.appendChild(makeBtn('🔊 朗讀', 'daily__btn', () => speak(v.text, v.ref)))
+  if (v.text) row.appendChild(makeBtn('🔊 朗讀', 'daily__btn', () => speak(v)))
   row.appendChild(makeLink('全部金句複習 →', '#/verses', 'daily__btn daily__btn--ghost'))
   wrap.appendChild(row)
   return wrap
@@ -220,7 +221,7 @@ function buildPuzzle() {
     const fb = el('div', 'vd__qfb vd__qfb--ok')
     fb.innerHTML = `🎉 拼好了!${isNew ? '✨ 收進金句冊' : ''}<br><b>${v.ref}</b>「${v.text}」`
     stage.appendChild(fb)
-    if (v.text) speak(v.text, v.ref)
+    if (v.text) speak(v)
     const c = document.getElementById('dexcount'); if (c) c.textContent = String(VerseDex.count())
     status.innerHTML = `已拼好 ${done} 句 ‧ 已收集 <b>${VerseDex.count()}</b> 句`
     stage.appendChild(makeBtn('下一句 →', 'vd__qnext', next))
@@ -272,7 +273,7 @@ function buildQuiz(app) {
       const isNew = VerseDex.collect(answer.ref, answer.text, answer.game)
       fb.innerHTML = `✓ 答對!${isNew ? '✨ 收進金句冊' : '(這句已在金句冊裡)'}<br>${answer.ref}${answer.text ? `「${answer.text}」` : ''}`
       fb.className = 'vd__qfb vd__qfb--ok'
-      if (answer.text) speak(answer.text, answer.ref)
+      if (answer.text) speak(answer)
       const c = document.getElementById('dexcount'); if (c) c.textContent = String(VerseDex.count())
     } else {
       fb.innerHTML = `再想想 🙂 正解是 <b>${answer.ref}</b>。${answer.theme}`
