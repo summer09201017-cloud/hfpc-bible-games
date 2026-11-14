@@ -226,6 +226,10 @@ function route() {
   else if (key === 'bytype') renderByType(app)
   else if (key && COLLECTIONS[key]) renderCollection(COLLECTIONS[key])
   else renderHome()
+  // 1114:hero 三行說明(1113 加的)只在大廳首頁出現——它在 360 寬約 330px 高,
+  //   留在金句/計分板/合輯內頁會把內頁的「返回大廳」和內容整個推到第一屏外(改前在第一屏內)
+  const isSub = key === 'scoreboard' || key === 'verses' || key === 'bytype' || !!(key && COLLECTIONS[key])
+  document.body.classList.toggle('route-sub', isSub)
   window.scrollTo(0, 0)
 }
 window.addEventListener('hashchange', route)

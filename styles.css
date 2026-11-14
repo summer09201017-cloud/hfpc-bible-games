@@ -93,7 +93,7 @@ body {
   min-height: 100vh;
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei",
     system-ui, sans-serif;
-  line-height: 1.7; /* 1113 長輩友善:中文內文行距 1.7 */
+  /* 1114:11/13 加的 body 行高 1.7 退回(改前沒設 = normal)——它讓所有按鈕、卡片、今日金句一起撐高 */
   color: var(--ink);
   background: radial-gradient(
       120% 90% at 50% -10%,
@@ -140,8 +140,8 @@ body {
   margin-top: 14px;
 }
 .theme-pick__dot {
-  width: 40px; /* 1113:26 → 40,手指點得到 */
-  height: 40px;
+  width: 26px; /* 1114:退回 26(11/13 放大成 40 ⇒ 360 寬折成兩排,已退;使用者 1114 指示不主動放大按鈕) */
+  height: 26px;
   border-radius: 50%;
   border: 2px solid var(--line);
   padding: 0;
@@ -263,7 +263,7 @@ body {
 .cat__desc {
   margin: 0;
   color: var(--ink-dim);
-  font-size: clamp(16px, 1.8vw, 18px); /* 1113:下限 12 → 16 */
+  font-size: clamp(12px, 1.8vw, 16px); /* 1114:11/13 的 16~18 退回改前——360 寬時分類標題列被擠成兩行(首頁第 2 類 44→80px) */
 }
 
 /* —— 標題列導覽鈕(計分板入口) —— */
@@ -613,16 +613,15 @@ body {
   padding: 16px;
 }
 .foot p { margin: .4rem 0; }
-/* 統計連結:整列可點高度 ≥48 */
-.foot a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 .5rem; }
-/* 🏷 頁尾常駐「版本 vN(日期)· 更新紀錄」(1113;文字由 index.html 從 APP_VERSIONS[0] 產生,不手寫) */
-.foot__ver { margin: .6rem 0 0; }
+/* 1114:統計連結 11/13 加的「可點高度 48」已退回(回到一般一行字的連結) */
+/* 🏷 頁尾常駐「版本 vN(日期)· 更新紀錄」(1113;文字由 index.html 從 APP_VERSIONS[0] 產生,不手寫)
+   1114:11/13 的 48px 藥丸鈕退回成「一般一行字」的連結樣子(字與它打開的更新紀錄都留著) */
+.foot__ver { margin: .4rem 0 0; }
 .foot__verbtn {
-  font: inherit; font-size: 17px; line-height: 1.3; cursor: pointer;
-  min-height: 48px; padding: .45rem 1.2rem; border-radius: 999px;
-  color: var(--c-deep); background: var(--card); border: 1px solid var(--card-edge);
+  font: inherit; line-height: inherit; cursor: pointer;
+  padding: 0; border: 0; background: none;
+  color: inherit; text-decoration: underline;
 }
-.foot__verbtn:hover { border-color: var(--vl-gold); }
 .foot__verbtn:focus-visible { outline: 2px solid var(--vl-gold); outline-offset: 3px; }
 
 /* —— hero 下方三行說明(1113;不在輪播裡,不會被換掉) —— */
@@ -638,6 +637,8 @@ body {
 }
 .hero__intro li { display: flex; gap: .45em; margin: .3em 0; }
 .hero__intro li > span:first-child { flex: none; }
+/* 1114:只在大廳首頁出現(src/main.js route() 在內頁掛 body.route-sub),內頁回到改前的位置 */
+.route-sub .hero__intro { display: none; }
 
 /* 矮橫向螢幕(手機橫拿):縮一點留更多卡片空間 */
 @media (max-height: 480px) and (orientation: landscape) {
@@ -693,15 +694,15 @@ body {
 .daily__btn:hover { filter: brightness(1.05); }
 
 /* 分頁 複習 / 小測 */
-.vd__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+/* 1114:11/13 的「360 寬折成兩排」與 min-height 48 退回改前;字 18 也退回 15(留著會讓分頁鈕在 360 寬裡字折更多行、撐高) */
+.vd__tabs { display: flex; gap: 8px; margin: 4px 0 16px; }
 .vd__tab {
-  min-height: 48px; /* 1113:約 41 → 48,字 15 → 18 */
-  padding: 8px 14px;
+  padding: 9px 18px;
   border-radius: 999px;
   border: 1.5px solid color-mix(in srgb, var(--ink-dim) 35%, transparent);
   background: transparent;
   color: var(--ink-dim);
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -748,10 +749,7 @@ body {
 .vd__from { color: var(--c-soft); font-size: 16px; margin-top: 6px; }
 .vd__row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .vd__speak, .vd__go {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px; /* 1113:約 33 → 48,字 14 → 18 */
-  padding: 8px 18px;
+  padding: 7px 14px; /* 1114:11/13 的 min-height 48 與加寬 padding 退回改前;字 14 → 18 留著 */
   border-radius: 999px;
   font-size: 18px;
   font-weight: 600;
@@ -773,13 +771,12 @@ body {
   padding: 20px;
   border: 1px solid var(--card-edge);
 }
-.vd__qprompt { color: var(--c-soft); font-size: 16px; }
+.vd__qprompt { color: var(--c-soft); font-size: 14px; } /* 1114:16 退回改前 14——360 寬時拼金句提示列被擠成兩行 */
 .vd__qtheme { color: var(--c-ink); font-size: clamp(18px, 3vw, 24px); font-weight: 700; line-height: 1.5; margin: 6px 0 16px; }
 .vd__qopts { display: grid; gap: 10px; }
 .vd__qopt {
   text-align: left;
-  min-height: 48px;
-  padding: 12px 16px;
+  padding: 13px 16px; /* 1114:11/13 的 min-height 48 退回改前 */
   border-radius: 12px;
   border: 1.5px solid color-mix(in srgb, var(--c-soft) 40%, transparent);
   background: transparent;
@@ -795,8 +792,7 @@ body {
 .vd__qfb--no { color: var(--c-ink); }
 .vd__qnext {
   margin-top: 14px;
-  min-height: 48px; /* 1113:約 41 → 48,字 16 → 18 */
-  padding: 10px 22px;
+  padding: 10px 20px; /* 1114:11/13 的 min-height 48 與加寬 padding 退回改前;字 16 → 18 留著 */
   border-radius: 999px;
   border: none;
   background: #7a5cc4;
@@ -890,7 +886,7 @@ body {
 .vd__chip {
   font-size: clamp(18px, 2.4vw, 20px);
   padding: 10px 14px;
-  min-height: 48px;
+  min-height: 44px; /* 1114:11/13 的 44 → 48 退回改前 */
   border-radius: 10px;
   border: 1px solid #d8c9a8;
   background: #fff;
@@ -1049,15 +1045,17 @@ body { font-family: var(--font-body); }
 /* 標題列按鈕(金句/計分板/安裝):填底鈕 = 淺色皮深棕底米字、深色皮柔金底深字 */
 .topbtn, .install-btn, .install-ios__ok {
   color: var(--fill-ink); background: var(--fill);
-  min-height: 48px; box-shadow: 0 4px 12px rgba(58, 47, 34, .22); /* 1113:44 → 48 */
+  min-height: 44px; box-shadow: 0 4px 12px rgba(58, 47, 34, .22); /* 1114:11/13 的 44 → 48 退回改前 */
 }
-/* 更新紀錄鈕(1113 由「改版簡歷」改名):藥丸外框,跟頁籤同款;字 12.8 → 16、高 36 → 48 */
+/* 更新紀錄鈕(1113 由「改版簡歷」改名):藥丸外框,跟頁籤同款;字 12.8 → 16 留著;
+   1114:11/13 的高 36 → 48 與加寬 padding 退回改前(觸控螢幕 44 也回到改前那條) */
 .vernote-btn {
   font: inherit; font-size: 16px; line-height: 1.2; cursor: pointer;
-  padding: .4rem 1.1rem; min-height: 48px; border-radius: 999px;
+  padding: .35rem .95rem; min-height: 36px; border-radius: 999px;
   color: var(--c-deep); background: var(--card); border: 1px solid var(--card-edge);
 }
 .vernote-btn:hover { border-color: var(--vl-gold); }
+@media (pointer: coarse) { .vernote-btn { min-height: 44px; } }
 .vernote-btn:focus-visible, .topbtn:focus-visible, .backlink:focus-visible, .card:focus-visible {
   outline: 2px solid var(--vl-gold); outline-offset: 3px;
 }
@@ -1067,7 +1065,7 @@ body { font-family: var(--font-body); }
 .cat__name, .subhub__head .cat__name { font-family: var(--font-display); color: var(--ink); }
 .cat__desc { color: var(--ink-dim); }
 /* 返回大廳:藥丸、米色底深棕字(金不當字) */
-.backlink { color: var(--c-deep); background: var(--card); border-color: var(--card-edge); min-height: 48px; } /* 1113:44 → 48 */
+.backlink { color: var(--c-deep); background: var(--card); border-color: var(--card-edge); min-height: 44px; } /* 1114:11/13 的 44 → 48 退回改前 */
 .backlink:hover { background: var(--card); border-color: var(--vl-gold); }
 
 /* ── 卡片:米色卡面 + 卡邊 + 四角 L 形細角;角標(金條+小標)→ 明體標題 → 副標 ── */
@@ -1097,7 +1095,7 @@ body { font-family: var(--font-body); }
 .card__eyebrow::before { content: ""; width: 3px; height: 12px; border-radius: 2px; background: var(--vl-gold); flex: none; }
 .card__name { font-family: var(--font-display); color: var(--c-ink); line-height: 1.4; }
 .card__count { color: var(--c-soft); font-family: var(--font-body); }
-.card__sub { color: var(--c-soft); line-height: 1.7; }
+.card__sub { color: var(--c-soft); line-height: 1.55; } /* 1114:11/13 的行高 1.7 退回改前 1.55(撐高卡片);字 16~18 留著 */
 .card__cta { color: var(--c-deep); }
 .card .playrank { color: var(--c-deep); border-top: 1px solid var(--card-edge); padding-top: 6px; }
 /* 旗子形徽章(data.js 選填 badge)與旗艦卡(data.js 選填 flag:true) */
@@ -1118,7 +1116,7 @@ body { font-family: var(--font-body); }
 .daily__tag { color: var(--c-deep); }
 .daily__ref { color: var(--c-soft); }
 .daily__text { color: var(--c-ink); font-family: var(--font-display); }
-.daily__btn { background: #5c4416; color: #fdf3df; min-height: 48px; display: inline-flex; align-items: center; } /* 1113:44 → 48 */
+.daily__btn { background: #5c4416; color: #fdf3df; min-height: 44px; } /* 1114:11/13 的 44 → 48(與 inline-flex)退回改前 */
 .daily__btn--ghost { background: transparent; color: #5c4416; border-color: #b9a77e; }
 
 /* ── 影片區標題、頁尾 ── */
