@@ -1128,3 +1128,84 @@ body > section h2 { font-family: var(--font-display); color: var(--deep); }
   background: linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat,
               linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   「聖誕金」主題(2026-11-27,colorful-site-style):金色當主角,聖誕紅/松綠/海藍輪流,無粉紅粉紫。
+   ★ 只換顏色與裝飾,不動字級、按鈕大小、版面(1114 使用者指示)。
+   ★ 全部掛在 [data-theme="xmas"] 底下 ⇒ 舊八款皮完全不受影響;新訪客預設用這款(src/main.js)。
+   ★ 對比(WCAG)皆 ≥5.0:白字/標題金字在標題列最差 7.65/5.53;金字 #8a5a00 在頁底色最差 5.07;
+     卡片小標四色在卡面 ≥5.78;金色鈕 #2b1d00 配 #f5c542 = 10.1。亮金 #f5c542 只當底色/裝飾,不當字。
+   ★ 裝飾都是 CSS 背景圖(讀屏看不到、點不到);沒有動畫,所以「減少動態」不受影響。
+   ═══════════════════════════════════════════════════════════════════════════ */
+[data-theme="xmas"] {
+  --bg-glow: #fffdf4; --bg-top: #fff8e6; --bg-bot: #fbeccb;
+  --ink: #2a2116; --ink-dim: #6b5d4a; --card-bg: #ffffff;
+  --gold: #f5c542; --gold-ink: #8a5a00; --glow: #f5c542;
+  --title-from: #ffe08a; --title-to: #ffd76a;
+  --line: rgba(90, 60, 0, 0.14); --line-strong: rgba(90, 60, 0, 0.3);
+  --overlay: rgba(90, 60, 0, 0.06); --overlay-hover: rgba(90, 60, 0, 0.11);
+  --deep: #8a5a00; --fill: linear-gradient(120deg, #f5c542, #e0a412); --fill-ink: #2b1d00;
+  --vl-gold: #e0a412; --vl-gold-soft: #eadcc0;
+  --card: #fffcf5; --card-edge: #eadcc0;
+  --c-ink: #2a2116; --c-deep: #8a5a00; --c-soft: #6b5d4a;
+}
+/* 背景:米白底 + 很淡的四色小星星平鋪(透明度 .07) */
+[data-theme="xmas"] body {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg opacity='.07'%3E%3Cpath fill='%23b8860b' transform='translate(14 14) scale(.8)' d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/%3E%3Cpath fill='%23b91c1c' transform='translate(84 24) scale(.7)' d='M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z'/%3E%3Cpath fill='%23166534' transform='translate(30 84) scale(.7)' d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/%3E%3Cpath fill='%231d4ed8' transform='translate(98 92) scale(.8)' d='M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 140px 140px,
+    radial-gradient(120% 90% at 50% -10%, var(--bg-glow) 0%, var(--bg-top) 45%, var(--bg-bot) 100%) fixed;
+}
+/* 標題列:松綠 → 青 → 深藍,白字、金色大標;幾顆金色小星星點綴 */
+[data-theme="xmas"] .hero {
+  color: #ffffff;
+  background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd76a' d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/%3E%3C/svg%3E") left 9% top 30% / 12px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd76a' d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/%3E%3C/svg%3E") right 8% top 36% / 16px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd76a' d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/%3E%3C/svg%3E") left 6% top 62% / 10px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd76a' d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/%3E%3C/svg%3E") right 11% top 70% / 11px no-repeat,
+
+    linear-gradient(120deg, #14532d 0%, #0f5e56 55%, #1e3a8a 100%);
+  border-bottom: 3px solid #e0a412;
+}
+[data-theme="xmas"] .hero__title,
+[data-theme="xmas"].js-motion .hero__title.split > span { color: #ffd76a; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+[data-theme="xmas"] .hero__subtitle { color: #fff3c4; }
+[data-theme="xmas"] .hero__intro { color: #ffffff; }
+[data-theme="xmas"] .hero__emblem svg { filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35)); }
+[data-theme="xmas"] .sparks { --ember: #f5c542; }
+[data-theme="xmas"] .theme-pick__dot { border-color: rgba(255, 255, 255, .7); }
+[data-theme="xmas"] .theme-pick__dot[aria-pressed="true"] { border-color: #ffd76a; box-shadow: 0 0 0 3px rgba(255, 215, 106, .6); }
+/* 金色按鈕(深字);計分板分數等原本用 --gold 當字色的,改深金 */
+[data-theme="xmas"] .topbtn, [data-theme="xmas"] .install-btn, [data-theme="xmas"] .install-ios__ok { border-radius: 999px; }
+[data-theme="xmas"] .daily__btn { background: linear-gradient(120deg, #f5c542, #e0a412); color: #2b1d00; }
+[data-theme="xmas"] .sb__score { color: var(--gold-ink); }
+[data-theme="xmas"] .sb__btn--up5, [data-theme="xmas"] .sb__turnnext { color: #2b1d00; }
+/* 卡片:頂邊 6px 彩色條(用內陰影,不佔版面)四色輪流、小標與角標跟著換色、右上角一顆淡淡的小星 */
+[data-theme="xmas"] .grid > .card:nth-child(4n+1) { --st: #e0a412; --cc: #8a5a00; --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e0a412' d='M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z'/%3E%3C/svg%3E"); }
+[data-theme="xmas"] .grid > .card:nth-child(4n+2) { --st: #c8302b; --cc: #b91c1c; --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c8302b' d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/%3E%3C/svg%3E"); }
+[data-theme="xmas"] .grid > .card:nth-child(4n+3) { --st: #2f8f4e; --cc: #166534; --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232f8f4e' d='M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z'/%3E%3C/svg%3E"); }
+[data-theme="xmas"] .grid > .card:nth-child(4n) { --st: #2f6fd6; --cc: #1d4ed8; --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232f6fd6' d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/%3E%3C/svg%3E"); }
+[data-theme="xmas"] .grid > .card {
+  --st: #e0a412; --cc: #8a5a00;
+  box-shadow: inset 0 6px 0 var(--st), 0 3px 14px rgba(120, 80, 0, .12);
+  background: var(--star) no-repeat right 12px top 14px / 14px, var(--card);
+}
+[data-theme="xmas"] .grid > .card:hover, [data-theme="xmas"] .grid > .card:focus-visible {
+  box-shadow: inset 0 6px 0 var(--st), 0 8px 20px rgba(120, 80, 0, .2);
+  border-color: var(--st);
+}
+[data-theme="xmas"] .grid > .card--flag {
+  background: var(--star) no-repeat right 12px top 14px / 14px, linear-gradient(135deg, #fffcf5, #fff1c9);
+}
+[data-theme="xmas"] .grid > .card::before, [data-theme="xmas"] .grid > .card::after { border-color: var(--st); opacity: .7; }
+[data-theme="xmas"] .card__eyebrow, [data-theme="xmas"] .card__cta, [data-theme="xmas"] .card .playrank { color: var(--cc); }
+[data-theme="xmas"] .card__eyebrow::before { background: var(--st); }
+[data-theme="xmas"] .card__badge { background: var(--cc); }
+/* 分類標題與今日金句:金線 */
+[data-theme="xmas"] .cat__name::after { background: #e0a412; box-shadow: none; }
+[data-theme="xmas"] .daily { border-left-color: #e0a412; }
+[data-theme="xmas"] .foot { border-top-color: #e0a412; }
+@media print {
+  [data-theme="xmas"] .hero { background: #fff; color: #000; }
+  [data-theme="xmas"] body { background: #fff; }
+}

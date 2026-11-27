@@ -68,7 +68,7 @@
 // v135(2026-11-14):11/13 的按鈕放大與重排退回改前(使用者 1114 指示);字的放大留著,
 //   但 .vd__tab 18→15、.cat__desc 16~18→12~16、.vd__qprompt 16→14 退回(360 寬會多折一行);
 //   body 行高 1.7、卡片副標行高 1.7 退回;hero 三行說明只在首頁出現(內頁掛 body.route-sub 藏起來)。
-const CACHE = 'hfpc-hub-v135'
+const CACHE = 'hfpc-hub-v136'
 const CORE = [
   '/',
   '/bingo',

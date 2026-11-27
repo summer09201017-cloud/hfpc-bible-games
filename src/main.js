@@ -10,9 +10,10 @@ const KIND_NAME = Object.fromEntries(GROUPS.flatMap((g) => g.kinds.map(([id, nam
 
 const app = document.getElementById('app')
 
-// —— 換色外皮:8 種背景皮,localStorage 記住;沒選過的新訪客預設「墨綠夜」(deepgreen,見下面 savedTheme)。
+// —— 換色外皮:9 種背景皮,localStorage 記住;沒選過的新訪客預設「聖誕金」(xmas,見下面 savedTheme;1127 起,之前是墨綠夜)。
 //    cream 暖米白 = :root(不設 data-theme)。(1113 更正:這行舊註解寫「預設淺天藍」,與程式不符) ——
 const THEMES = [
+  { id: 'xmas', name: '聖誕金', sw: 'linear-gradient(135deg,#166534 0%,#f5c542 50%,#b91c1c 100%)' },
   { id: 'cream', name: '暖米白', sw: 'linear-gradient(135deg,#fdfaf3,#f4ead6)' },
   { id: 'sky', name: '淺天藍', sw: 'linear-gradient(135deg,#f0f7fd,#dbeafe)' },
   { id: 'mint', name: '淺薄荷綠', sw: 'linear-gradient(135deg,#f1f8f2,#e0f0e6)' },
@@ -49,7 +50,7 @@ function renderThemePick() {
   }
 }
 const savedTheme =
-  (() => { try { return localStorage.getItem(THEME_KEY) } catch { return null } })() || 'deepgreen'
+  (() => { try { return localStorage.getItem(THEME_KEY) } catch { return null } })() || 'xmas'
 renderThemePick()
 applyTheme(savedTheme)
 
