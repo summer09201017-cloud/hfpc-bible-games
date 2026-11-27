@@ -19,6 +19,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;700&display=swap" />
+    <!-- 聖誕季自動換裝(1127):放在樣式表前面,畫面才不會先閃一下平常的樣子 -->
+    <script src="/season.js"></script>
     <link rel="stylesheet" href="/styles.css" />
     <!-- 動態總開關（0903）：沒有 IntersectionObserver、或使用者選了「減少動態」，就不加這個 class；
          styles.css 裡所有 opacity:0 的起始狀態都掛在它底下 ⇒ 沒加就是「全部直接看得見」。 -->
@@ -170,6 +172,11 @@
   //   npm test 會把這個陣列讀出來,比對第一筆的 v 與 public/sw.js 的 hfpc-hub-vN、檢查日期)。
   // 頁尾那一列的字樣 = 「版本 v{N}(日期)· 更新紀錄」,一律從第一筆產生,畫面上不手寫版號。
   var APP_VERSIONS = [
+    {
+      "v": "v137",
+      "d": "2026-11-28",
+      "t": "聖誕季(將臨期第一主日到 1 月 6 日)自動換上聖誕裝飾:彩色小燈、雪花、鈴鐺、聖誕樹;過了就自動換回平常的樣子。"
+    },
     {
       "v": "v136",
       "d": "2026-11-27",

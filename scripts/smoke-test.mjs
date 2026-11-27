@@ -84,6 +84,7 @@ const mustExist = [
   'src/data.js',
   'src/scoreboard.js',
   'public/sw.js',
+  'public/season.js',
   'public/manifest.webmanifest',
   'public/icon.svg',
   'public/favicon.svg',
@@ -97,7 +98,7 @@ if (!/src\/main\.js/.test(html)) fail('index.html 沒有載入 src/main.js')
 // —— 3. Service Worker app shell 清單 ——
 const sw = existsSync(join(root, 'public/sw.js')) ? read('public/sw.js') : ''
 if (!/const\s+CACHE\s*=/.test(sw)) fail('sw.js 沒有 CACHE 版本號')
-for (const need of ['/', '/styles.css', '/src/main.js', '/src/data.js', '/src/scoreboard.js', '/src/verses.js', '/src/verseData.js'])
+for (const need of ['/', '/styles.css', '/src/main.js', '/src/data.js', '/src/scoreboard.js', '/src/verses.js', '/src/verseData.js', '/season.js'])
   if (!sw.includes(`'${need}'`))
     fail(`sw.js 的預快取清單 CORE 漏了 ${need}(離線會缺檔)`)
 
@@ -115,6 +116,7 @@ if (process.argv.includes('--offline')) {
       'src/main.js',
       'src/data.js',
       'sw.js',
+      'season.js',
       'manifest.webmanifest',
       'icon.svg',
       'favicon.svg',
@@ -185,6 +187,28 @@ if (handWritten) fail(`index.html 有手寫的版號字樣 ${handWritten.join('�
 for (const id of ['appVerOpen', 'appVerTitle']) {
   const label = (new RegExp(`id="${id}"[^>]*>([^<]*)<`).exec(html) || [])[1] || ''
   if (!/更新紀錄/.test(label)) fail(`index.html #${id} 的字是「${label.trim()}」——1113 起統一叫「更新紀錄」(不叫改版簡歷)`)
+}
+
+// —— 🎄 聖誕季自動換裝(1127):season.js 日期邊界 + 網頁 <head> 有載入它(放 body 尾巴會先閃一下平常的樣子) ——
+{
+  const { runInNewContext } = await import('node:vm')
+  const sandbox = { location: { search: '' }, document: null }
+  sandbox.window = sandbox
+  runInNewContext(read('public/season.js'), sandbox)
+  const on = (y, m, d) => sandbox.isXmasSeason(new Date(y, m - 1, d, 12))
+  const cases = [
+    [2026, 11, 28, false], [2026, 11, 29, true], // 2026 聖誕在週五 => 將臨期 11/29 開始
+    [2026, 12, 25, true], [2026, 12, 31, true], [2027, 1, 6, true], [2027, 1, 7, false],
+    [2022, 11, 26, false], [2022, 11, 27, true], // 2022 聖誕在週日 => 11/27 開始
+    [2027, 11, 27, false], [2027, 11, 28, true], // 2027 聖誕在週六 => 11/28 開始
+    [2026, 7, 1, false], [2026, 10, 31, false], [2027, 2, 1, false],
+  ]
+  for (const [y, m, d, want] of cases)
+    if (on(y, m, d) !== want) fail(`聖誕季日期錯:${y}/${m}/${d} 應該${want ? '' : '不'}是聖誕季`)
+  const at = html.indexOf('src="/season.js"')
+  if (at < 0 || at > html.indexOf('</head>')) fail('index.html 要在 <head> 載入 season.js(放後面會先閃一下平常的樣子)')
+  if (html.indexOf('src="/season.js"') > html.indexOf('href="/styles.css"')) fail('season.js 要放在 styles.css 前面')
+  if (!/html\.xmas\s/.test(read('styles.css'))) fail('styles.css 缺 html.xmas 聖誕季裝飾段')
 }
 
 // —— 結果 ——
