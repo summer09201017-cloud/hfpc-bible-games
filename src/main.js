@@ -49,6 +49,17 @@ function renderThemePick() {
     slot.appendChild(b)
   }
 }
+// 1127 一次性遷移:以前每個新訪客第一次進站就被自動存成 deepgreen,分不出誰真選過 ⇒ 還沒遷移過且存的是 deepgreen,改存 xmas;
+// 不管有沒有改都寫入記號,之後使用者再選回墨綠夜就照他的選擇。存別款(主動選的)不動。
+const THEME_MIG_KEY = 'hub-theme-mig-1127' // backup-chain:ok —— 一次性主題遷移記號,裝置偏好
+function migrateTheme1127() {
+  try {
+    if (localStorage.getItem(THEME_MIG_KEY)) return
+    if (localStorage.getItem(THEME_KEY) === 'deepgreen') localStorage.setItem(THEME_KEY, 'xmas')
+    localStorage.setItem(THEME_MIG_KEY, '1')
+  } catch {}
+}
+migrateTheme1127()
 const savedTheme =
   (() => { try { return localStorage.getItem(THEME_KEY) } catch { return null } })() || 'xmas'
 renderThemePick()
