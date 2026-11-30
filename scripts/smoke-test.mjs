@@ -209,6 +209,31 @@ for (const id of ['appVerOpen', 'appVerTitle']) {
   if (at < 0 || at > html.indexOf('</head>')) fail('index.html 要在 <head> 載入 season.js(放後面會先閃一下平常的樣子)')
   if (html.indexOf('src="/season.js"') > html.indexOf('href="/styles.css"')) fail('season.js 要放在 styles.css 前面')
   if (!/html\.xmas\s/.test(read('styles.css'))) fail('styles.css 缺 html.xmas 聖誕季裝飾段')
+  // v138(1130 /peer-review 抓到):頁面開著跨過 1/6 要換回;?xmas= 只認 0 與 1;列印四樣裝飾都要藏
+  const boot = (search, now) => {
+    const cls = new Set(), L = {}
+    let t = now
+    const on2 = (e, f) => { (L[e] ||= []).push(f) }
+    class FakeDate extends Date { constructor(...a) { if (a.length) super(...a); else super(t) } }
+    const doc = { hidden: false, addEventListener: on2,
+      documentElement: { classList: { add(c) { cls.add(c) }, toggle(c, v) { if (v) cls.add(c); else cls.delete(c); return v } } } }
+    const s = { location: { search }, document: doc, addEventListener: on2, Date: FakeDate, URLSearchParams }
+    s.window = s
+    runInNewContext(read('public/season.js'), s)
+    return { has: () => cls.has('xmas'), at: v => { t = v }, fire: e => (L[e] || []).forEach(f => f()) }
+  }
+  const D = (y, m, d) => new Date(y, m - 1, d, 12).getTime()
+  const b = boot('', D(2027, 1, 6))
+  b.at(D(2027, 1, 7)); b.fire('visibilitychange')
+  if (b.has()) fail('season.js:頁面開著跨到 1/7、叫回前景時沒拿掉聖誕裝飾')
+  b.at(D(2027, 11, 28)); b.fire('pageshow')
+  if (!b.has()) fail('season.js:pageshow 遇到將臨期沒換上聖誕裝飾')
+  if (!boot('?xmas=1', D(2026, 7, 1)).has()) fail('season.js:?xmas=1 沒強制打開')
+  if (boot('?a=b&xmas=0', D(2026, 12, 25)).has()) fail('season.js:?xmas=0 沒強制關掉')
+  for (const q of ['?xmas=1x', '?xmas=1.5', '?xmas=1-']) if (boot(q, D(2026, 7, 1)).has()) fail(`season.js:${q} 不該算強制打開`)
+  const printXmas = (read('styles.css').match(/@media print\s*\{\s*html\.xmas[\s\S]*?\}\s*\}/g) || []).join(' ')
+  for (const sel of ['html.xmas body::before', 'html.xmas .hero::before', 'html.xmas .grid > .card::after', 'html.xmas .foot p:first-child::before'])
+    if (!printXmas.includes(sel)) fail(`styles.css 列印規則沒處理聖誕裝飾「${sel}」(列印要藏起裝飾)`)
 }
 
 // —— 結果 ——

@@ -1,6 +1,7 @@
-// 聖誕季:從將臨期第一主日(聖誕節前的第四個主日)到 1 月 6 日主顯節,自動換上聖誕裝飾(style.css 的 html.xmas 那段);
-// 過了就自動換回平常的金色樣子,不用重新部署。放在 <head> 先跑,畫面才不會先閃一下平常的樣子。
-// 預覽:網址加 ?xmas=1 強制打開、?xmas=0 強制關掉。
+// 聖誕季:從將臨期第一主日(聖誕節前的第四個主日)到 1 月 6 日主顯節,自動換上聖誕裝飾(樣式表的 html.xmas 那段);
+// 過了就自動換回平常的樣子,不用重新部署。放在 <head> 先跑,畫面才不會先閃一下平常的樣子。
+// 頁面一直開著、或手機從背景叫回來時(pageshow、visibilitychange)會再判斷一次,跨過 1/6 那天不用重新整理。
+// 預覽:網址加 ?xmas=1 強制打開、?xmas=0 強制關掉(只認這兩個值,其他照日期)。
 (function (root) {
   function isXmasSeason(d) {
     var m = d.getMonth();
@@ -11,7 +12,19 @@
     return d >= advent1;
   }
   root.isXmasSeason = isXmasSeason;
-  var q = /[?&]xmas=([01])\b/.exec((root.location && root.location.search) || "");
-  var on = q ? q[1] === "1" : isXmasSeason(new Date());
-  if (on && root.document) root.document.documentElement.classList.add("xmas");
+  var forced = null;
+  try {
+    var v = new URLSearchParams((root.location && root.location.search) || "").get("xmas");
+    if (v === "1" || v === "0") forced = v === "1";
+  } catch (e) {}
+  function apply() {
+    var doc = root.document;
+    if (!doc || !doc.documentElement) return;
+    doc.documentElement.classList.toggle("xmas", forced === null ? isXmasSeason(new Date()) : forced);
+  }
+  apply();
+  if (root.addEventListener) root.addEventListener("pageshow", apply);
+  if (root.document && root.document.addEventListener) {
+    root.document.addEventListener("visibilitychange", function () { if (!root.document.hidden) apply(); });
+  }
 })(window);

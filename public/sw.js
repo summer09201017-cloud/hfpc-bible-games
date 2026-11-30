@@ -65,11 +65,12 @@
 //   + 金句頁深色皮對比 + 金句朗讀改播預烤人聲 mp3(public/tts/,下面 CORE 全收,離線也唸得出來)
 //   + 創 6:22 去玩這關連結修正 + 六句「　神」補全形空格。
 //   ★ 版號要和 index.html 的 APP_VERSIONS 第一筆一致(npm test 會擋)。
+// v138(2026-11-30):season.js 開著跨過 1/6 會換回(pageshow/visibilitychange)、?xmas= 只認 0/1;列印多藏卡片小圖與頁尾彩球。
 // v137(2026-11-28):聖誕季自動換裝(season.js + styles.css 最底段 html.xmas);season.js 進 CORE。只換裝飾,疊在任何主題上。
 // v135(2026-11-14):11/13 的按鈕放大與重排退回改前(使用者 1114 指示);字的放大留著,
 //   但 .vd__tab 18→15、.cat__desc 16~18→12~16、.vd__qprompt 16→14 退回(360 寬會多折一行);
 //   body 行高 1.7、卡片副標行高 1.7 退回;hero 三行說明只在首頁出現(內頁掛 body.route-sub 藏起來)。
-const CACHE = 'hfpc-hub-v137'
+const CACHE = 'hfpc-hub-v138'
 const CORE = [
   '/',
   '/bingo',
