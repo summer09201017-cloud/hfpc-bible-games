@@ -210,30 +210,60 @@ for (const id of ['appVerOpen', 'appVerTitle']) {
   if (html.indexOf('src="/season.js"') > html.indexOf('href="/styles.css"')) fail('season.js 要放在 styles.css 前面')
   if (!/html\.xmas\s/.test(read('styles.css'))) fail('styles.css 缺 html.xmas 聖誕季裝飾段')
   // v138(1130 /peer-review 抓到):頁面開著跨過 1/6 要換回;?xmas= 只認 0 與 1;列印四樣裝飾都要藏
+  // v139(1201 /peer-review 第 2 次抓到):視窗與文件的事件表分開(pageshow 只會在視窗上來、visibilitychange 只會在文件上來,
+  //   綁錯對象真瀏覽器不會動,共用一張表的假環境卻會綠);整夜開在最前面沒動 ⇒ 靠每分鐘那一次;列印要驗「真的藏了」不只驗選擇器在不在。
   const boot = (search, now) => {
-    const cls = new Set(), L = {}
+    const cls = new Set(), W = {}, Dc = {}, ticks = []
     let t = now
-    const on2 = (e, f) => { (L[e] ||= []).push(f) }
+    const reg = L => (e, f) => { (L[e] ||= []).push(f) }
     class FakeDate extends Date { constructor(...a) { if (a.length) super(...a); else super(t) } }
-    const doc = { hidden: false, addEventListener: on2,
-      documentElement: { classList: { add(c) { cls.add(c) }, toggle(c, v) { if (v) cls.add(c); else cls.delete(c); return v } } } }
-    const s = { location: { search }, document: doc, addEventListener: on2, Date: FakeDate, URLSearchParams }
+    const doc = { hidden: false, addEventListener: reg(Dc),
+      documentElement: { classList: { add(c) { cls.add(c) },
+        toggle(c, v) { if (v === undefined) v = !cls.has(c); if (v) cls.add(c); else cls.delete(c); return v } } } }
+    const s = { location: { search }, document: doc, addEventListener: reg(W), Date: FakeDate, URLSearchParams,
+      setInterval: (f, ms) => { ticks.push({ f, ms }); return ticks.length } }
     s.window = s
     runInNewContext(read('public/season.js'), s)
-    return { has: () => cls.has('xmas'), at: v => { t = v }, fire: e => (L[e] || []).forEach(f => f()) }
+    return { has: () => cls.has('xmas'), at: v => { t = v }, doc, ticks,
+      win: e => (W[e] || []).forEach(f => f()), docFire: e => (Dc[e] || []).forEach(f => f()), nW: e => (W[e] || []).length, nD: e => (Dc[e] || []).length }
   }
   const D = (y, m, d) => new Date(y, m - 1, d, 12).getTime()
   const b = boot('', D(2027, 1, 6))
-  b.at(D(2027, 1, 7)); b.fire('visibilitychange')
+  if (!b.has()) fail('season.js:1/6 開頁應該有聖誕裝飾(不然後面「跨到 1/7 拿掉」是空測)')
+  if (b.nW('pageshow') !== 1 || b.nD('pageshow') !== 0) fail('season.js:pageshow 要綁在視窗上(綁在文件上瀏覽器不會通知)')
+  if (b.nD('visibilitychange') !== 1 || b.nW('visibilitychange') !== 0) fail('season.js:visibilitychange 要綁在文件上')
+  b.at(D(2027, 1, 7)); b.doc.hidden = true; b.docFire('visibilitychange')
+  if (!b.has()) fail('season.js:頁面被切到背景(hidden)時不該重判,回到前景才判')
+  b.doc.hidden = false; b.docFire('visibilitychange')
   if (b.has()) fail('season.js:頁面開著跨到 1/7、叫回前景時沒拿掉聖誕裝飾')
-  b.at(D(2027, 11, 28)); b.fire('pageshow')
+  b.at(D(2027, 11, 28)); b.win('pageshow')
   if (!b.has()) fail('season.js:pageshow 遇到將臨期沒換上聖誕裝飾')
-  if (!boot('?xmas=1', D(2026, 7, 1)).has()) fail('season.js:?xmas=1 沒強制打開')
+  const n = boot('', D(2027, 1, 6))   // 整夜開在最前面沒動:pageshow 與 visibilitychange 都不會來
+  if (n.ticks.length !== 1 || !(n.ticks[0].ms > 0 && n.ticks[0].ms <= 600000)) fail('season.js:要有一個定時重判(十分鐘內一次),整夜開在最前面才換得回來')
+  else { n.at(D(2027, 1, 7)); n.ticks[0].f(); if (n.has()) fail('season.js:整夜開在最前面跨到 1/7,定時重判沒拿掉聖誕裝飾') }
+  const f1 = boot('?xmas=1', D(2026, 7, 1))
+  if (!f1.has()) fail('season.js:?xmas=1 沒強制打開')
+  f1.win('pageshow'); f1.docFire('visibilitychange'); f1.ticks.forEach(k => k.f())
+  if (!f1.has()) fail('season.js:?xmas=1 強制打開後,重判把裝飾拿掉了')
   if (boot('?a=b&xmas=0', D(2026, 12, 25)).has()) fail('season.js:?xmas=0 沒強制關掉')
   for (const q of ['?xmas=1x', '?xmas=1.5', '?xmas=1-']) if (boot(q, D(2026, 7, 1)).has()) fail(`season.js:${q} 不該算強制打開`)
-  const printXmas = (read('styles.css').match(/@media print\s*\{\s*html\.xmas[\s\S]*?\}\s*\}/g) || []).join(' ')
-  for (const sel of ['html.xmas body::before', 'html.xmas .hero::before', 'html.xmas .grid > .card::after', 'html.xmas .foot p:first-child::before'])
-    if (!printXmas.includes(sel)) fail(`styles.css 列印規則沒處理聖誕裝飾「${sel}」(列印要藏起裝飾)`)
+  // 列印:把樣式表裡每一個 @media print 區塊拆成「選擇器 → 宣告」,逐樣驗宣告真的把裝飾藏掉(註解先拿掉,免得註解裡的字被當成規則)
+  const printRules = cssText => {
+    const css = cssText.replace(/\/\*[\s\S]*?\*\//g, ''), out = []
+    for (let i = css.indexOf('@media print'); i >= 0; i = css.indexOf('@media print', i + 1)) {
+      const open = css.indexOf('{', i)
+      let depth = 1, j = open + 1
+      for (; j < css.length && depth > 0; j++) { if (css[j] === '{') depth++; else if (css[j] === '}') depth-- }
+      for (const m of css.slice(open + 1, j - 1).matchAll(/([^{}]+)\{([^{}]*)\}/g))
+        for (const sel of m[1].split(',')) out.push({ sel: sel.trim().replace(/\s+/g, ' '), decl: m[2].replace(/\s+/g, '') })
+    }
+    return out
+  }
+  const pr = printRules(read('styles.css'))
+  for (const [sel, want] of [['html.xmas body::before', 'display:none'], ['html.xmas .hero::before', 'background-image:none'],
+    ['html.xmas .grid > .card::after', 'display:none'], ['html.xmas .foot p:first-child::before', 'display:none']])
+    if (!pr.some(r => r.sel === sel && r.decl.split(';').includes(want)))
+      fail(`styles.css 列印規則沒把聖誕裝飾「${sel}」藏掉(@media print 裡要有 ${want})`)
 }
 
 // —— 結果 ——
